@@ -1,0 +1,522 @@
+<!doctype html><html lang='ko'><head><meta charset='utf-8'><meta name='robots' content='noindex,nofollow,noarchive,nosnippet,noimageindex'>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>MA20 전환 리포트</title>
+<style>
+:root{color-scheme:light;--page:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#898781;
+--grid:#e1e0d9;--axis:#c3c2b7;--border:rgba(11,11,11,.10);--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--fall:rgba(11,11,11,.045);
+--bar:#c3c2b7;--close:#898781}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--page:#0d0d0d;--surface:#1a1a19;
+--ink:#fff;--ink2:#c3c2b7;--muted:#898781;--grid:#2c2c2a;--axis:#383835;--border:rgba(255,255,255,.10);
+--s1:#3987e5;--s2:#d95926;--s3:#199e70;--fall:rgba(255,255,255,.05);--bar:#4a4a46;--close:#898781}}
+:root[data-theme="dark"]{color-scheme:dark;--page:#0d0d0d;--surface:#1a1a19;--ink:#fff;--ink2:#c3c2b7;--muted:#898781;
+--grid:#2c2c2a;--axis:#383835;--border:rgba(255,255,255,.10);--s1:#3987e5;--s2:#d95926;--s3:#199e70;--fall:rgba(255,255,255,.05);
+--bar:#4a4a46;--close:#898781}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:32px 0 8px}
+.meta{color:var(--ink2);margin:0}.meta b{color:var(--ink)}.meta a{color:var(--ink)}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;color:var(--ink2);font-size:12px;margin:8px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.k{display:inline-block;width:16px;height:2px;border-radius:1px}
+.k.sw{height:10px;width:10px;border-radius:2px}.k.dt{width:10px;height:10px;border-radius:50%}
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.grid{stroke:var(--grid);stroke-width:1}.axis{stroke:var(--axis);stroke-width:1}
+.tick{fill:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.axt{fill:var(--ink2);font-size:12px}.note{fill:var(--muted);font-size:11px}
+.lbl{fill:var(--ink);font-size:12px;font-weight:600}
+.fall{fill:var(--fall)}
+.ln-close{fill:none;stroke:var(--close);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.ln-ma{fill:none;stroke:var(--s1);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.ln-vma{fill:none;stroke:var(--s2);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.bar{fill:var(--bar)}
+.dot-ma,.dot-a{fill:var(--s1);stroke:var(--surface);stroke-width:2}
+.dot-vma,.dot-b{fill:var(--s2);stroke:var(--surface);stroke-width:2}
+.dot-c{fill:var(--s3);stroke:var(--surface);stroke-width:2}
+.dot-a,.dot-b,.dot-c{cursor:pointer}.dot-a:hover,.dot-b:hover,.dot-c:hover{r:7}
+.cross{stroke:var(--ink2);stroke-width:1}.hit{fill:transparent;cursor:crosshair}
+.tw{overflow-x:auto}.sc{min-width:600px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
+th{color:var(--ink2);font-weight:600;cursor:pointer;user-select:none}
+th.t,td.t{text-align:left}th[aria-sort]::after{content:" ▾";color:var(--muted)}
+th[aria-sort="ascending"]::after{content:" ▴"}
+tbody tr:hover{background:var(--fall)}td a{color:var(--ink);text-decoration:none}td a:hover{text-decoration:underline}
+.bc{display:inline-flex;align-items:center;gap:8px;justify-content:flex-end}
+.bt{display:inline-block;width:70px;height:6px;border-radius:3px;background:var(--grid);position:relative;overflow:hidden}
+.bf{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--s1)}
+.pager{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:0 0 10px}
+.pager button{min-width:32px;height:32px;padding:0 8px;border:1px solid var(--border);border-radius:6px;
+background:var(--surface);color:var(--ink2);font:inherit;font-size:13px;font-variant-numeric:tabular-nums;cursor:pointer}
+.pager button:hover:not(:disabled):not([aria-current]){background:var(--fall);color:var(--ink)}
+.pager button[aria-current="page"]{background:var(--ink);border-color:var(--ink);color:var(--surface);font-weight:600}
+.pager button:disabled{opacity:.35;cursor:default}
+.pager .info{margin-left:auto;color:var(--muted);font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:16px}
+.card h3{font-size:15px;margin:0}.card .sub{color:var(--muted);font-size:12px;margin:2px 0 10px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0 0 10px}
+.stats div{font-size:11px;color:var(--ink2)}.stats b{display:block;font-size:15px;color:var(--ink);font-weight:600}
+#tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--border);
+border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);display:none;z-index:9;
+font-variant-numeric:tabular-nums;white-space:nowrap}
+#tip .r{display:flex;gap:12px;justify-content:space-between}#tip .r span:first-child{color:var(--ink2)}
+.empty{color:var(--ink2);padding:24px 0}
+.foot{color:var(--muted);font-size:12px;margin-top:32px}
+@media (max-width:560px){.stats{grid-template-columns:repeat(3,1fr)}}
+</style></head><body><main>
+<h1>MA20 하락 → 상승 전환</h1>
+<p class='meta'>데이터 기준일 <b>2026-12-30</b> · 사용 기간 2026-09-28 ~ 2026-12-30 (거래일 65일) · 실행 2027-01-01 16:50 · <a class='archive' href='../archive.html'>지난 리포트</a></p>
+<p class='meta'>조건: 주가 MA20 + 거래량 VMA20 상승 전환, 최근 3거래일 이내, MA20 하락 5거래일 이상 · ETF 유형: 주식, 원자재 (인버스 제외) · 결과 <b>3개</b> (지수 0, ETF 3)</p>
+<h2>하락 깊이와 반등 기울기</h2><div class='panel'><div class='tw'><div class='sc'>
+<svg viewBox="0 0 900 300" class="chart" role="img" aria-label="하락 폭 대비 현재 MA20 기울기 산점도">
+<line class="grid" x1="60" x2="884" y1="256.0" y2="256.0"/>
+<text class="tick" x="54" y="259.5" text-anchor="end">0</text>
+<line class="grid" x1="60" x2="884" y1="176.0" y2="176.0"/>
+<text class="tick" x="54" y="179.5" text-anchor="end">0.1</text>
+<line class="grid" x1="60" x2="884" y1="96.0" y2="96.0"/>
+<text class="tick" x="54" y="99.5" text-anchor="end">0.2</text>
+<line class="grid" x1="60" x2="884" y1="16.0" y2="16.0"/>
+<text class="tick" x="54" y="19.5" text-anchor="end">0.3</text>
+<text class="tick" x="60.0" y="272" text-anchor="middle">-3</text>
+<text class="tick" x="334.7" y="272" text-anchor="middle">-2</text>
+<text class="tick" x="609.3" y="272" text-anchor="middle">-1</text>
+<text class="tick" x="884.0" y="272" text-anchor="middle">0</text>
+<line class="axis" x1="60" x2="884" y1="256" y2="256"/>
+<text class="axt" x="472" y="294" text-anchor="middle">MA20 하락 폭 (%) — 왼쪽일수록 깊게 하락</text>
+<text class="axt" x="14" y="136" text-anchor="middle" transform="rotate(-90 14 136)">현재 MA20 기울기 (%/일)</text>
+<a href="#card-0"><circle class="dot-b" cx="348.4" cy="30.4" r="5" data-tip="ACE KPOP포커스 · 하락 -1.95% · 기울기 0.282%/일"/></a>
+<a href="#card-1"><circle class="dot-b" cx="142.4" cy="245.6" r="5" data-tip="ACE 미국배당다우존스 · 하락 -2.7% · 기울기 0.013%/일"/></a>
+<a href="#card-2"><circle class="dot-b" cx="73.7" cy="243.2" r="5" data-tip="SOL 미국배당다우존스2호 · 하락 -2.95% · 기울기 0.016%/일"/></a>
+</svg>
+</div></div>
+<div class='legend'><span><i class='k dt' style='background:var(--s2)'></i>주식 ETF</span><span>점을 누르면 해당 차트로 이동</span></div></div>
+<h2>전환 정도 (기울기 개선폭 순)</h2><nav class='pager' id='pager-tbl' aria-label='표 페이지'></nav><div class='panel tw'><table class='sortable'><thead><tr>
+<th class='t'>구분</th>
+<th class='t'>유형</th>
+<th class='t'>이름</th>
+<th class='t'>코드</th>
+<th class=''>하락 기간(일)</th>
+<th class=''>하락 폭(%)</th>
+<th class=''>전환(일 전)</th>
+<th class=''>현재 기울기(%/일)</th>
+<th class='' aria-sort='descending'>기울기 개선폭(%p)</th>
+<th class=''>반등 폭(%)</th>
+<th class=''>종가/MA20(%)</th>
+<th class=''>거래량 전환(일 전)</th>
+<th class=''>VMA20 반등(%)</th>
+<th class=''>거래량/VMA20(배)</th>
+<th class=''>거래대금(억)</th>
+</tr></thead><tbody>
+<tr>
+<td class='t' data-v='ETF'>ETF</td>
+<td class='t' data-v='주식'>주식</td>
+<td class='t' data-v='ACE KPOP포커스'><a href='#card-0'>ACE KPOP포커스</a></td>
+<td class='t' data-v='475050'>475050</td>
+<td data-v='8'>8</td>
+<td data-v='-1.95'>-1.95</td>
+<td data-v='0'>0</td>
+<td data-v='0.282'>0.282</td>
+<td data-v='0.725'><span class='bc'>0.725<i class='bt'><i class='bf' style='width:100%'></i></i></span></td>
+<td data-v='0.28'>0.28</td>
+<td data-v='8.52'>8.52</td>
+<td data-v='0'>0</td>
+<td data-v='7.2'>7.2</td>
+<td data-v='3.58'>3.58</td>
+<td data-v='60.4'>60.4</td>
+</tr>
+<tr>
+<td class='t' data-v='ETF'>ETF</td>
+<td class='t' data-v='주식'>주식</td>
+<td class='t' data-v='ACE 미국배당다우존스'><a href='#card-1'>ACE 미국배당다우존스</a></td>
+<td class='t' data-v='402970'>402970</td>
+<td data-v='22'>22</td>
+<td data-v='-2.7'>-2.7</td>
+<td data-v='0'>0</td>
+<td data-v='0.013'>0.013</td>
+<td data-v='0.332'><span class='bc'>0.332<i class='bt'><i class='bf' style='width:46%'></i></i></span></td>
+<td data-v='0.01'>0.01</td>
+<td data-v='1.84'>1.84</td>
+<td data-v='0'>0</td>
+<td data-v='43.9'>43.9</td>
+<td data-v='6.84'>6.84</td>
+<td data-v='35.0'>35.0</td>
+</tr>
+<tr>
+<td class='t' data-v='ETF'>ETF</td>
+<td class='t' data-v='주식'>주식</td>
+<td class='t' data-v='SOL 미국배당다우존스2호'><a href='#card-2'>SOL 미국배당다우존스2호</a></td>
+<td class='t' data-v='493420'>493420</td>
+<td data-v='27'>27</td>
+<td data-v='-2.95'>-2.95</td>
+<td data-v='0'>0</td>
+<td data-v='0.016'>0.016</td>
+<td data-v='0.317'><span class='bc'>0.317<i class='bt'><i class='bf' style='width:44%'></i></i></span></td>
+<td data-v='0.02'>0.02</td>
+<td data-v='1.53'>1.53</td>
+<td data-v='0'>0</td>
+<td data-v='54.1'>54.1</td>
+<td data-v='7.32'>7.32</td>
+<td data-v='1.3'>1.3</td>
+</tr>
+</tbody></table></div>
+<h2>개별 차트</h2><nav class='pager' id='pager-cards' aria-label='차트 페이지'></nav>
+<div class='legend' style='margin:0 0 12px'><span><i class='k' style='background:var(--close)'></i>종가</span><span><i class='k' style='background:var(--s1)'></i>MA20</span><span><i class='k dt' style='background:var(--s1)'></i>MA20 전환점</span><span><i class='k sw' style='background:var(--bar)'></i>거래량</span><span><i class='k' style='background:var(--s2)'></i>거래량 MA20</span><span><i class='k dt' style='background:var(--s2)'></i>거래량 MA20 전환점</span><span><i class='k sw' style='background:var(--fall);outline:1px solid var(--grid)'></i>MA20 하락 구간</span></div><div class='cards'>
+<section class='panel card' id='card-0'><h3>ACE KPOP포커스</h3><p class='sub'>주식 ETF · 475050 · 종가 8,500 · 평균 거래대금 60.4억</p><div class='stats'><div>하락 기간<b>8일</b></div><div>하락 폭<b>-1.95%</b></div><div>반등 폭<b>+0.28%</b></div><div>기울기 개선<b>0.725%p</b></div><div>거래량/평균<b>3.58배</b></div></div>
+<svg viewBox="0 0 500 268" class="chart" data-uid="0" role="img" aria-label="ACE KPOP포커스 종가와 MA20, 거래량과 VMA20">
+<rect class="fall" x="428.1" y="20" width="55.0" height="150"/>
+<text class="note" x="432.1" y="32">MA20 하락 구간</text>
+<line class="grid" x1="50" x2="490" y1="170.0" y2="170.0"/>
+<text class="tick" x="44" y="173.5" text-anchor="end">6,000</text>
+<line class="grid" x1="50" x2="490" y1="120.0" y2="120.0"/>
+<text class="tick" x="44" y="123.5" text-anchor="end">7,000</text>
+<line class="grid" x1="50" x2="490" y1="70.0" y2="70.0"/>
+<text class="tick" x="44" y="73.5" text-anchor="end">8,000</text>
+<line class="grid" x1="50" x2="490" y1="20.0" y2="20.0"/>
+<text class="tick" x="44" y="23.5" text-anchor="end">9,000</text>
+<path class="ln-close" d="M50.0,125.8 L56.9,126.0 L63.8,130.8 L70.6,138.8 L77.5,139.0 L84.4,138.5 L91.2,129.5 L98.1,130.5 L105.0,146.0 L111.9,140.0 L118.8,135.0 L125.6,136.5 L132.5,114.5 L139.4,102.8 L146.2,107.2 L153.1,110.0 L160.0,117.5 L166.9,124.8 L173.8,134.0 L180.6,131.5 L187.5,126.2 L194.4,136.0 L201.2,141.0 L208.1,143.8 L215.0,143.0 L221.9,157.2 L228.8,137.0 L235.6,133.5 L242.5,142.8 L249.4,148.8 L256.2,146.0 L263.1,117.5 L270.0,121.8 L276.9,123.0 L283.8,122.5 L290.6,92.5 L297.5,69.5 L304.4,73.2 L311.2,87.2 L318.1,79.0 L325.0,76.5 L331.9,60.2 L338.8,51.2 L345.6,40.2 L352.5,67.0 L359.4,55.8 L366.2,61.2 L373.1,77.5 L380.0,80.0 L386.9,87.8 L393.8,85.8 L400.6,83.2 L407.5,85.0 L414.4,61.0 L421.2,66.5 L428.1,86.2 L435.0,93.2 L441.9,97.0 L448.8,93.8 L455.6,84.0 L462.5,84.8 L469.4,85.0 L476.2,79.8 L483.1,75.0 L490.0,45.0"/>
+<path class="ln-ma" d="M180.6,127.9 L187.5,128.0 L194.4,128.4 L201.2,129.0 L208.1,129.2 L215.0,129.4 L221.9,130.3 L228.8,130.7 L235.6,130.9 L242.5,130.7 L249.4,131.2 L256.2,131.7 L263.1,130.8 L270.0,131.1 L276.9,132.1 L283.8,132.9 L290.6,132.0 L297.5,129.6 L304.4,127.0 L311.2,124.7 L318.1,122.1 L325.0,119.6 L331.9,115.8 L338.8,111.3 L345.6,106.1 L352.5,102.3 L359.4,97.3 L366.2,93.5 L373.1,90.7 L380.0,87.5 L386.9,84.5 L393.8,81.5 L400.6,79.8 L407.5,77.9 L414.4,74.8 L421.2,72.0 L428.1,71.7 L435.0,72.9 L441.9,74.1 L448.8,74.4 L455.6,74.7 L462.5,75.1 L469.4,76.3 L476.2,77.7 L483.1,79.5 L490.0,78.4"/>
+<circle class="dot-ma" cx="490.0" cy="78.4" r="5"/>
+<text class="lbl" x="482.0" y="94.4" text-anchor="end">전환 12-30</text>
+<rect class="bar" x="47.9" y="238.9" width="4.1" height="9.1"/>
+<rect class="bar" x="54.8" y="244.1" width="4.1" height="3.9"/>
+<rect class="bar" x="61.7" y="245.3" width="4.1" height="2.7"/>
+<rect class="bar" x="68.6" y="237.3" width="4.1" height="10.7"/>
+<rect class="bar" x="75.4" y="239.5" width="4.1" height="8.5"/>
+<rect class="bar" x="82.3" y="241.9" width="4.1" height="6.1"/>
+<rect class="bar" x="89.2" y="225.8" width="4.1" height="22.2"/>
+<rect class="bar" x="96.1" y="238.2" width="4.1" height="9.8"/>
+<rect class="bar" x="102.9" y="239.2" width="4.1" height="8.8"/>
+<rect class="bar" x="109.8" y="236.2" width="4.1" height="11.8"/>
+<rect class="bar" x="116.7" y="240.5" width="4.1" height="7.5"/>
+<rect class="bar" x="123.6" y="236.6" width="4.1" height="11.4"/>
+<rect class="bar" x="130.4" y="224.8" width="4.1" height="23.2"/>
+<rect class="bar" x="137.3" y="226.8" width="4.1" height="21.2"/>
+<rect class="bar" x="144.2" y="235.2" width="4.1" height="12.8"/>
+<rect class="bar" x="151.1" y="234.5" width="4.1" height="13.5"/>
+<rect class="bar" x="157.9" y="233.1" width="4.1" height="14.9"/>
+<rect class="bar" x="164.8" y="229.6" width="4.1" height="18.4"/>
+<rect class="bar" x="171.7" y="239.9" width="4.1" height="8.1"/>
+<rect class="bar" x="178.6" y="219.1" width="4.1" height="28.9"/>
+<rect class="bar" x="185.4" y="238.3" width="4.1" height="9.7"/>
+<rect class="bar" x="192.3" y="225.5" width="4.1" height="22.5"/>
+<rect class="bar" x="199.2" y="233.1" width="4.1" height="14.9"/>
+<rect class="bar" x="206.1" y="235.6" width="4.1" height="12.4"/>
+<rect class="bar" x="212.9" y="241.8" width="4.1" height="6.2"/>
+<rect class="bar" x="219.8" y="221.9" width="4.1" height="26.1"/>
+<rect class="bar" x="226.7" y="227.4" width="4.1" height="20.6"/>
+<rect class="bar" x="233.6" y="228.1" width="4.1" height="19.9"/>
+<rect class="bar" x="240.4" y="217.6" width="4.1" height="30.4"/>
+<rect class="bar" x="247.3" y="233.6" width="4.1" height="14.4"/>
+<rect class="bar" x="254.2" y="225.1" width="4.1" height="22.9"/>
+<rect class="bar" x="261.1" y="206.6" width="4.1" height="41.4"/>
+<rect class="bar" x="267.9" y="215.7" width="4.1" height="32.3"/>
+<rect class="bar" x="274.8" y="227.5" width="4.1" height="20.5"/>
+<rect class="bar" x="281.7" y="229.7" width="4.1" height="18.3"/>
+<rect class="bar" x="288.6" y="217.1" width="4.1" height="30.9"/>
+<rect class="bar" x="295.4" y="192.8" width="4.1" height="55.2"/>
+<rect class="bar" x="302.3" y="214.0" width="4.1" height="34.0"/>
+<rect class="bar" x="309.2" y="222.2" width="4.1" height="25.8"/>
+<rect class="bar" x="316.1" y="226.7" width="4.1" height="21.3"/>
+<rect class="bar" x="322.9" y="224.7" width="4.1" height="23.3"/>
+<rect class="bar" x="329.8" y="216.8" width="4.1" height="31.2"/>
+<rect class="bar" x="336.7" y="225.6" width="4.1" height="22.4"/>
+<rect class="bar" x="343.6" y="232.1" width="4.1" height="15.9"/>
+<rect class="bar" x="350.4" y="224.1" width="4.1" height="23.9"/>
+<rect class="bar" x="357.3" y="232.2" width="4.1" height="15.8"/>
+<rect class="bar" x="364.2" y="232.6" width="4.1" height="15.4"/>
+<rect class="bar" x="371.1" y="237.1" width="4.1" height="10.9"/>
+<rect class="bar" x="377.9" y="240.9" width="4.1" height="7.1"/>
+<rect class="bar" x="384.8" y="237.8" width="4.1" height="10.2"/>
+<rect class="bar" x="391.7" y="238.2" width="4.1" height="9.8"/>
+<rect class="bar" x="398.6" y="237.7" width="4.1" height="10.3"/>
+<rect class="bar" x="405.4" y="240.8" width="4.1" height="7.2"/>
+<rect class="bar" x="412.3" y="230.7" width="4.1" height="17.3"/>
+<rect class="bar" x="419.2" y="239.2" width="4.1" height="8.8"/>
+<rect class="bar" x="426.1" y="239.3" width="4.1" height="8.7"/>
+<rect class="bar" x="432.9" y="240.5" width="4.1" height="7.5"/>
+<rect class="bar" x="439.8" y="241.2" width="4.1" height="6.8"/>
+<rect class="bar" x="446.7" y="243.8" width="4.1" height="4.2"/>
+<rect class="bar" x="453.6" y="236.3" width="4.1" height="11.7"/>
+<rect class="bar" x="460.4" y="242.2" width="4.1" height="5.8"/>
+<rect class="bar" x="467.3" y="243.6" width="4.1" height="4.4"/>
+<rect class="bar" x="474.2" y="239.7" width="4.1" height="8.3"/>
+<rect class="bar" x="481.1" y="242.7" width="4.1" height="5.3"/>
+<rect class="bar" x="487.9" y="209.8" width="4.1" height="38.2"/>
+<line class="axis" x1="50" x2="490" y1="248" y2="248"/>
+<text class="tick" x="44" y="195.5" text-anchor="end">400만</text>
+<text class="tick" x="44" y="251.5" text-anchor="end">0</text>
+<path class="ln-vma" d="M180.6,235.3 L187.5,235.3 L194.4,234.4 L201.2,233.7 L208.1,233.7 L215.0,233.8 L221.9,232.8 L228.8,232.9 L235.6,232.4 L242.5,231.3 L249.4,231.2 L256.2,230.4 L263.1,228.9 L270.0,228.4 L276.9,228.5 L283.8,228.2 L290.6,227.3 L297.5,225.3 L304.4,224.5 L311.2,223.6 L318.1,224.0 L325.0,223.3 L331.9,222.9 L338.8,222.5 L345.6,222.3 L352.5,221.5 L359.4,222.0 L366.2,222.2 L373.1,222.7 L380.0,223.9 L386.9,224.1 L393.8,224.7 L400.6,226.3 L407.5,227.5 L414.4,227.7 L421.2,228.2 L428.1,229.3 L435.0,231.7 L441.9,233.0 L448.8,234.1 L455.6,234.6 L462.5,235.5 L469.4,236.8 L476.2,237.5 L483.1,238.0 L490.0,237.3"/>
+<circle class="dot-vma" cx="490.0" cy="237.3" r="4.5"/>
+<text class="tick" x="50.0" y="262" text-anchor="start">09-28</text>
+<text class="tick" x="270.0" y="262" text-anchor="middle">11-13</text>
+<text class="tick" x="490.0" y="262" text-anchor="end">12-30</text>
+<line class="cross" x1="0" x2="0" y1="20" y2="248" visibility="hidden"/>
+<rect class="hit" x="50" y="20" width="440" height="228" data-l="50" data-xw="6.8750" data-n="65"/>
+</svg>
+</section>
+<section class='panel card' id='card-1'><h3>ACE 미국배당다우존스</h3><p class='sub'>주식 ETF · 402970 · 종가 15,140 · 평균 거래대금 35.0억</p><div class='stats'><div>하락 기간<b>22일</b></div><div>하락 폭<b>-2.7%</b></div><div>반등 폭<b>+0.01%</b></div><div>기울기 개선<b>0.332%p</b></div><div>거래량/평균<b>6.84배</b></div></div>
+<svg viewBox="0 0 500 268" class="chart" data-uid="1" role="img" aria-label="ACE 미국배당다우존스 종가와 MA20, 거래량과 VMA20">
+<rect class="fall" x="331.9" y="20" width="151.2" height="150"/>
+<text class="note" x="335.9" y="32">MA20 하락 구간</text>
+<line class="grid" x1="50" x2="490" y1="170.0" y2="170.0"/>
+<text class="tick" x="44" y="173.5" text-anchor="end">13,500</text>
+<line class="grid" x1="50" x2="490" y1="140.0" y2="140.0"/>
+<text class="tick" x="44" y="143.5" text-anchor="end">14,000</text>
+<line class="grid" x1="50" x2="490" y1="110.0" y2="110.0"/>
+<text class="tick" x="44" y="113.5" text-anchor="end">14,500</text>
+<line class="grid" x1="50" x2="490" y1="80.0" y2="80.0"/>
+<text class="tick" x="44" y="83.5" text-anchor="end">15,000</text>
+<line class="grid" x1="50" x2="490" y1="50.0" y2="50.0"/>
+<text class="tick" x="44" y="53.5" text-anchor="end">15,500</text>
+<line class="grid" x1="50" x2="490" y1="20.0" y2="20.0"/>
+<text class="tick" x="44" y="23.5" text-anchor="end">16,000</text>
+<path class="ln-close" d="M50.0,100.1 L56.9,111.2 L63.8,114.5 L70.6,120.8 L77.5,120.2 L84.4,125.6 L91.2,126.2 L98.1,133.7 L105.0,123.8 L111.9,109.1 L118.8,114.5 L125.6,98.6 L132.5,101.9 L139.4,94.7 L146.2,97.1 L153.1,92.9 L160.0,92.0 L166.9,77.9 L173.8,77.6 L180.6,77.3 L187.5,73.7 L194.4,68.3 L201.2,53.0 L208.1,50.9 L215.0,52.4 L221.9,60.8 L228.8,38.3 L235.6,49.4 L242.5,55.1 L249.4,57.5 L256.2,57.8 L263.1,54.8 L270.0,52.7 L276.9,48.8 L283.8,56.9 L290.6,73.4 L297.5,86.6 L304.4,96.2 L311.2,93.8 L318.1,87.8 L325.0,77.0 L331.9,65.6 L338.8,65.9 L345.6,66.8 L352.5,74.0 L359.4,74.9 L366.2,74.9 L373.1,74.0 L380.0,74.3 L386.9,77.9 L393.8,78.5 L400.6,78.8 L407.5,93.2 L414.4,106.4 L421.2,103.1 L428.1,116.0 L435.0,114.2 L441.9,104.0 L448.8,99.5 L455.6,89.6 L462.5,89.3 L469.4,84.5 L476.2,77.6 L483.1,78.2 L490.0,71.6"/>
+<path class="ln-ma" d="M180.6,105.5 L187.5,104.2 L194.4,102.0 L201.2,98.9 L208.1,95.5 L215.0,92.1 L221.9,88.8 L228.8,84.4 L235.6,80.2 L242.5,76.8 L249.4,74.2 L256.2,71.4 L263.1,69.2 L270.0,66.7 L276.9,64.4 L283.8,62.4 L290.6,61.4 L297.5,61.2 L304.4,62.1 L311.2,62.9 L318.1,63.4 L325.0,63.6 L331.9,63.4 L338.8,64.1 L345.6,64.9 L352.5,66.0 L359.4,66.7 L366.2,68.5 L373.1,69.7 L380.0,70.7 L386.9,71.7 L393.8,72.7 L400.6,73.9 L407.5,76.0 L414.4,78.8 L421.2,81.2 L428.1,83.3 L435.0,84.7 L441.9,85.1 L448.8,85.3 L455.6,85.4 L462.5,86.0 L469.4,87.0 L476.2,87.6 L483.1,88.1 L490.0,88.0"/>
+<circle class="dot-ma" cx="490.0" cy="88.0" r="5"/>
+<text class="lbl" x="482.0" y="104.0" text-anchor="end">전환 12-30</text>
+<rect class="bar" x="47.9" y="233.7" width="4.1" height="14.3"/>
+<rect class="bar" x="54.8" y="240.6" width="4.1" height="7.4"/>
+<rect class="bar" x="61.7" y="244.2" width="4.1" height="3.8"/>
+<rect class="bar" x="68.6" y="240.8" width="4.1" height="7.2"/>
+<rect class="bar" x="75.4" y="243.0" width="4.1" height="5.0"/>
+<rect class="bar" x="82.3" y="240.3" width="4.1" height="7.7"/>
+<rect class="bar" x="89.2" y="242.3" width="4.1" height="5.7"/>
+<rect class="bar" x="96.1" y="241.8" width="4.1" height="6.2"/>
+<rect class="bar" x="102.9" y="240.1" width="4.1" height="7.9"/>
+<rect class="bar" x="109.8" y="239.6" width="4.1" height="8.4"/>
+<rect class="bar" x="116.7" y="241.2" width="4.1" height="6.8"/>
+<rect class="bar" x="123.6" y="236.1" width="4.1" height="11.9"/>
+<rect class="bar" x="130.4" y="237.5" width="4.1" height="10.5"/>
+<rect class="bar" x="137.3" y="240.2" width="4.1" height="7.8"/>
+<rect class="bar" x="144.2" y="240.1" width="4.1" height="7.9"/>
+<rect class="bar" x="151.1" y="240.6" width="4.1" height="7.4"/>
+<rect class="bar" x="157.9" y="241.2" width="4.1" height="6.8"/>
+<rect class="bar" x="164.8" y="240.7" width="4.1" height="7.3"/>
+<rect class="bar" x="171.7" y="241.1" width="4.1" height="6.9"/>
+<rect class="bar" x="178.6" y="241.3" width="4.1" height="6.7"/>
+<rect class="bar" x="185.4" y="241.9" width="4.1" height="6.1"/>
+<rect class="bar" x="192.3" y="235.9" width="4.1" height="12.1"/>
+<rect class="bar" x="199.2" y="237.2" width="4.1" height="10.8"/>
+<rect class="bar" x="206.1" y="239.8" width="4.1" height="8.2"/>
+<rect class="bar" x="212.9" y="238.0" width="4.1" height="10.0"/>
+<rect class="bar" x="219.8" y="236.4" width="4.1" height="11.6"/>
+<rect class="bar" x="226.7" y="239.5" width="4.1" height="8.5"/>
+<rect class="bar" x="233.6" y="236.3" width="4.1" height="11.7"/>
+<rect class="bar" x="240.4" y="238.4" width="4.1" height="9.6"/>
+<rect class="bar" x="247.3" y="239.8" width="4.1" height="8.2"/>
+<rect class="bar" x="254.2" y="240.7" width="4.1" height="7.3"/>
+<rect class="bar" x="261.1" y="241.3" width="4.1" height="6.7"/>
+<rect class="bar" x="267.9" y="243.3" width="4.1" height="4.7"/>
+<rect class="bar" x="274.8" y="240.0" width="4.1" height="8.0"/>
+<rect class="bar" x="281.7" y="242.6" width="4.1" height="5.4"/>
+<rect class="bar" x="288.6" y="233.3" width="4.1" height="14.7"/>
+<rect class="bar" x="295.4" y="244.7" width="4.1" height="3.3"/>
+<rect class="bar" x="302.3" y="238.9" width="4.1" height="9.1"/>
+<rect class="bar" x="309.2" y="234.5" width="4.1" height="13.5"/>
+<rect class="bar" x="316.1" y="241.7" width="4.1" height="6.3"/>
+<rect class="bar" x="322.9" y="239.0" width="4.1" height="9.0"/>
+<rect class="bar" x="329.8" y="244.1" width="4.1" height="3.9"/>
+<rect class="bar" x="336.7" y="243.8" width="4.1" height="4.2"/>
+<rect class="bar" x="343.6" y="242.9" width="4.1" height="5.1"/>
+<rect class="bar" x="350.4" y="243.2" width="4.1" height="4.8"/>
+<rect class="bar" x="357.3" y="240.5" width="4.1" height="7.5"/>
+<rect class="bar" x="364.2" y="242.3" width="4.1" height="5.7"/>
+<rect class="bar" x="371.1" y="243.0" width="4.1" height="5.0"/>
+<rect class="bar" x="377.9" y="242.9" width="4.1" height="5.1"/>
+<rect class="bar" x="384.8" y="244.2" width="4.1" height="3.8"/>
+<rect class="bar" x="391.7" y="243.5" width="4.1" height="4.5"/>
+<rect class="bar" x="398.6" y="245.2" width="4.1" height="2.8"/>
+<rect class="bar" x="405.4" y="243.7" width="4.1" height="4.3"/>
+<rect class="bar" x="412.3" y="243.7" width="4.1" height="4.3"/>
+<rect class="bar" x="419.2" y="244.0" width="4.1" height="4.0"/>
+<rect class="bar" x="426.1" y="243.9" width="4.1" height="4.1"/>
+<rect class="bar" x="432.9" y="244.0" width="4.1" height="4.0"/>
+<rect class="bar" x="439.8" y="244.3" width="4.1" height="3.7"/>
+<rect class="bar" x="446.7" y="243.1" width="4.1" height="4.9"/>
+<rect class="bar" x="453.6" y="245.1" width="4.1" height="2.9"/>
+<rect class="bar" x="460.4" y="244.2" width="4.1" height="3.8"/>
+<rect class="bar" x="467.3" y="244.5" width="4.1" height="3.5"/>
+<rect class="bar" x="474.2" y="240.5" width="4.1" height="7.5"/>
+<rect class="bar" x="481.1" y="243.3" width="4.1" height="4.7"/>
+<rect class="bar" x="487.9" y="203.2" width="4.1" height="44.8"/>
+<line class="axis" x1="50" x2="490" y1="248" y2="248"/>
+<text class="tick" x="44" y="195.5" text-anchor="end">200만</text>
+<text class="tick" x="44" y="251.5" text-anchor="end">0</text>
+<path class="ln-vma" d="M180.6,240.3 L187.5,240.7 L194.4,240.5 L201.2,240.1 L208.1,240.1 L215.0,239.8 L221.9,239.7 L228.8,239.5 L235.6,239.2 L242.5,239.2 L249.4,239.2 L256.2,239.1 L263.1,239.4 L270.0,239.7 L276.9,239.7 L283.8,239.8 L290.6,239.4 L297.5,239.6 L304.4,239.5 L311.2,239.2 L318.1,239.2 L325.0,239.1 L331.9,239.5 L338.8,239.8 L345.6,240.0 L352.5,240.2 L359.4,240.4 L366.2,240.6 L373.1,240.9 L380.0,241.1 L386.9,241.3 L393.8,241.5 L400.6,241.7 L407.5,241.7 L414.4,241.9 L421.2,242.0 L428.1,242.5 L435.0,242.4 L441.9,242.7 L448.8,243.1 L455.6,243.3 L462.5,243.6 L469.4,243.6 L476.2,243.4 L483.1,243.5 L490.0,241.5"/>
+<circle class="dot-vma" cx="490.0" cy="241.5" r="4.5"/>
+<text class="tick" x="50.0" y="262" text-anchor="start">09-28</text>
+<text class="tick" x="270.0" y="262" text-anchor="middle">11-13</text>
+<text class="tick" x="490.0" y="262" text-anchor="end">12-30</text>
+<line class="cross" x1="0" x2="0" y1="20" y2="248" visibility="hidden"/>
+<rect class="hit" x="50" y="20" width="440" height="228" data-l="50" data-xw="6.8750" data-n="65"/>
+</svg>
+</section>
+<section class='panel card' id='card-2'><h3>SOL 미국배당다우존스2호</h3><p class='sub'>주식 ETF · 493420 · 종가 12,580 · 평균 거래대금 1.3억</p><div class='stats'><div>하락 기간<b>27일</b></div><div>하락 폭<b>-2.95%</b></div><div>반등 폭<b>+0.02%</b></div><div>기울기 개선<b>0.317%p</b></div><div>거래량/평균<b>7.32배</b></div></div>
+<svg viewBox="0 0 500 268" class="chart" data-uid="2" role="img" aria-label="SOL 미국배당다우존스2호 종가와 MA20, 거래량과 VMA20">
+<rect class="fall" x="297.5" y="20" width="185.6" height="150"/>
+<text class="note" x="301.5" y="32">MA20 하락 구간</text>
+<line class="grid" x1="50" x2="490" y1="170.0" y2="170.0"/>
+<text class="tick" x="44" y="173.5" text-anchor="end">11,500</text>
+<line class="grid" x1="50" x2="490" y1="132.5" y2="132.5"/>
+<text class="tick" x="44" y="136.0" text-anchor="end">12,000</text>
+<line class="grid" x1="50" x2="490" y1="95.0" y2="95.0"/>
+<text class="tick" x="44" y="98.5" text-anchor="end">12,500</text>
+<line class="grid" x1="50" x2="490" y1="57.5" y2="57.5"/>
+<text class="tick" x="44" y="61.0" text-anchor="end">13,000</text>
+<line class="grid" x1="50" x2="490" y1="20.0" y2="20.0"/>
+<text class="tick" x="44" y="23.5" text-anchor="end">13,500</text>
+<path class="ln-close" d="M50.0,115.6 L56.9,127.2 L63.8,131.8 L70.6,136.6 L77.5,135.9 L84.4,142.2 L91.2,143.4 L98.1,151.2 L105.0,140.8 L111.9,125.8 L118.8,131.0 L125.6,113.8 L132.5,117.5 L139.4,110.0 L146.2,115.2 L153.1,107.0 L160.0,109.2 L166.9,90.9 L173.8,93.5 L180.6,90.1 L187.5,89.8 L194.4,80.8 L201.2,66.1 L208.1,63.5 L215.0,63.1 L221.9,74.0 L228.8,54.5 L235.6,67.6 L242.5,70.2 L249.4,71.0 L256.2,71.4 L263.1,66.5 L270.0,65.4 L276.9,63.5 L283.8,70.2 L290.6,87.1 L297.5,104.4 L304.4,112.6 L311.2,108.9 L318.1,101.0 L325.0,94.2 L331.9,81.5 L338.8,77.8 L345.6,80.4 L352.5,92.0 L359.4,87.9 L366.2,89.4 L373.1,89.0 L380.0,89.8 L386.9,93.1 L393.8,91.2 L400.6,93.9 L407.5,108.5 L414.4,120.1 L421.2,118.2 L428.1,129.5 L435.0,130.2 L441.9,118.6 L448.8,116.8 L455.6,106.6 L462.5,104.0 L469.4,101.4 L476.2,95.0 L483.1,92.8 L490.0,89.0"/>
+<path class="ln-ma" d="M180.6,121.4 L187.5,120.1 L194.4,117.8 L201.2,114.5 L208.1,110.9 L215.0,107.2 L221.9,103.8 L228.8,99.4 L235.6,95.2 L242.5,91.7 L249.4,88.9 L256.2,86.0 L263.1,83.6 L270.0,81.0 L276.9,78.7 L283.8,76.4 L290.6,75.4 L297.5,75.2 L304.4,76.3 L311.2,77.0 L318.1,77.6 L325.0,77.8 L331.9,77.8 L338.8,78.4 L345.6,79.3 L352.5,80.7 L359.4,81.4 L366.2,83.2 L373.1,84.2 L380.0,85.2 L386.9,86.3 L393.8,87.3 L400.6,88.7 L407.5,90.8 L414.4,93.7 L421.2,96.0 L428.1,98.2 L435.0,99.5 L441.9,99.8 L448.8,100.2 L455.6,100.4 L462.5,100.9 L469.4,101.9 L476.2,102.8 L483.1,103.4 L490.0,103.2"/>
+<circle class="dot-ma" cx="490.0" cy="103.2" r="5"/>
+<text class="lbl" x="482.0" y="119.2" text-anchor="end">전환 12-30</text>
+<rect class="bar" x="47.9" y="244.1" width="4.1" height="3.9"/>
+<rect class="bar" x="54.8" y="245.6" width="4.1" height="2.4"/>
+<rect class="bar" x="61.7" y="246.2" width="4.1" height="1.8"/>
+<rect class="bar" x="68.6" y="238.4" width="4.1" height="9.6"/>
+<rect class="bar" x="75.4" y="243.2" width="4.1" height="4.8"/>
+<rect class="bar" x="82.3" y="240.9" width="4.1" height="7.1"/>
+<rect class="bar" x="89.2" y="239.1" width="4.1" height="8.9"/>
+<rect class="bar" x="96.1" y="246.0" width="4.1" height="2.0"/>
+<rect class="bar" x="102.9" y="238.2" width="4.1" height="9.8"/>
+<rect class="bar" x="109.8" y="244.5" width="4.1" height="3.5"/>
+<rect class="bar" x="116.7" y="247.1" width="4.1" height="0.9"/>
+<rect class="bar" x="123.6" y="244.7" width="4.1" height="3.3"/>
+<rect class="bar" x="130.4" y="243.9" width="4.1" height="4.1"/>
+<rect class="bar" x="137.3" y="237.3" width="4.1" height="10.7"/>
+<rect class="bar" x="144.2" y="246.5" width="4.1" height="1.5"/>
+<rect class="bar" x="151.1" y="245.0" width="4.1" height="3.0"/>
+<rect class="bar" x="157.9" y="246.3" width="4.1" height="1.7"/>
+<rect class="bar" x="164.8" y="245.0" width="4.1" height="3.0"/>
+<rect class="bar" x="171.7" y="241.3" width="4.1" height="6.7"/>
+<rect class="bar" x="178.6" y="246.7" width="4.1" height="1.3"/>
+<rect class="bar" x="185.4" y="234.8" width="4.1" height="13.2"/>
+<rect class="bar" x="192.3" y="225.6" width="4.1" height="22.4"/>
+<rect class="bar" x="199.2" y="234.6" width="4.1" height="13.4"/>
+<rect class="bar" x="206.1" y="243.6" width="4.1" height="4.4"/>
+<rect class="bar" x="212.9" y="232.6" width="4.1" height="15.4"/>
+<rect class="bar" x="219.8" y="237.2" width="4.1" height="10.8"/>
+<rect class="bar" x="226.7" y="243.5" width="4.1" height="4.5"/>
+<rect class="bar" x="233.6" y="197.7" width="4.1" height="50.3"/>
+<rect class="bar" x="240.4" y="226.4" width="4.1" height="21.6"/>
+<rect class="bar" x="247.3" y="243.9" width="4.1" height="4.1"/>
+<rect class="bar" x="254.2" y="242.4" width="4.1" height="5.6"/>
+<rect class="bar" x="261.1" y="227.6" width="4.1" height="20.4"/>
+<rect class="bar" x="267.9" y="247.1" width="4.1" height="0.9"/>
+<rect class="bar" x="274.8" y="231.6" width="4.1" height="16.4"/>
+<rect class="bar" x="281.7" y="246.4" width="4.1" height="1.6"/>
+<rect class="bar" x="288.6" y="243.3" width="4.1" height="4.7"/>
+<rect class="bar" x="295.4" y="246.4" width="4.1" height="1.6"/>
+<rect class="bar" x="302.3" y="234.3" width="4.1" height="13.7"/>
+<rect class="bar" x="309.2" y="238.8" width="4.1" height="9.2"/>
+<rect class="bar" x="316.1" y="239.6" width="4.1" height="8.4"/>
+<rect class="bar" x="322.9" y="225.6" width="4.1" height="22.4"/>
+<rect class="bar" x="329.8" y="243.2" width="4.1" height="4.8"/>
+<rect class="bar" x="336.7" y="246.5" width="4.1" height="1.5"/>
+<rect class="bar" x="343.6" y="243.0" width="4.1" height="5.0"/>
+<rect class="bar" x="350.4" y="246.2" width="4.1" height="1.8"/>
+<rect class="bar" x="357.3" y="237.0" width="4.1" height="11.0"/>
+<rect class="bar" x="364.2" y="241.3" width="4.1" height="6.7"/>
+<rect class="bar" x="371.1" y="243.3" width="4.1" height="4.7"/>
+<rect class="bar" x="377.9" y="246.6" width="4.1" height="1.4"/>
+<rect class="bar" x="384.8" y="247.3" width="4.1" height="0.7"/>
+<rect class="bar" x="391.7" y="241.2" width="4.1" height="6.8"/>
+<rect class="bar" x="398.6" y="247.2" width="4.1" height="0.8"/>
+<rect class="bar" x="405.4" y="244.8" width="4.1" height="3.2"/>
+<rect class="bar" x="412.3" y="245.8" width="4.1" height="2.2"/>
+<rect class="bar" x="419.2" y="235.7" width="4.1" height="12.3"/>
+<rect class="bar" x="426.1" y="246.6" width="4.1" height="1.4"/>
+<rect class="bar" x="432.9" y="245.6" width="4.1" height="2.4"/>
+<rect class="bar" x="439.8" y="247.2" width="4.1" height="0.8"/>
+<rect class="bar" x="446.7" y="240.1" width="4.1" height="7.9"/>
+<rect class="bar" x="453.6" y="247.0" width="4.1" height="1.0"/>
+<rect class="bar" x="460.4" y="246.0" width="4.1" height="2.0"/>
+<rect class="bar" x="467.3" y="242.8" width="4.1" height="5.2"/>
+<rect class="bar" x="474.2" y="244.6" width="4.1" height="3.4"/>
+<rect class="bar" x="481.1" y="246.1" width="4.1" height="1.9"/>
+<rect class="bar" x="487.9" y="204.3" width="4.1" height="43.7"/>
+<line class="axis" x1="50" x2="490" y1="248" y2="248"/>
+<text class="tick" x="44" y="195.5" text-anchor="end">10만</text>
+<text class="tick" x="44" y="251.5" text-anchor="end">0</text>
+<path class="ln-vma" d="M180.6,243.5 L187.5,243.0 L194.4,242.0 L201.2,241.5 L208.1,241.7 L215.0,241.2 L221.9,241.0 L228.8,241.2 L235.6,238.8 L242.5,238.2 L249.4,238.2 L256.2,237.9 L263.1,237.1 L270.0,237.2 L276.9,237.0 L283.8,237.0 L290.6,236.9 L297.5,236.9 L304.4,236.3 L311.2,236.2 L318.1,235.9 L325.0,235.4 L331.9,236.3 L338.8,236.9 L345.6,236.8 L352.5,237.5 L359.4,237.5 L366.2,237.4 L373.1,239.7 L380.0,240.7 L386.9,240.9 L393.8,240.8 L400.6,241.8 L407.5,241.7 L414.4,242.4 L421.2,241.8 L428.1,242.0 L435.0,242.0 L441.9,242.6 L448.8,242.7 L455.6,243.1 L462.5,244.1 L469.4,244.1 L476.2,244.0 L483.1,244.1 L490.0,242.0"/>
+<circle class="dot-vma" cx="490.0" cy="242.0" r="4.5"/>
+<text class="tick" x="50.0" y="262" text-anchor="start">09-28</text>
+<text class="tick" x="270.0" y="262" text-anchor="middle">11-13</text>
+<text class="tick" x="490.0" y="262" text-anchor="end">12-30</text>
+<line class="cross" x1="0" x2="0" y1="20" y2="248" visibility="hidden"/>
+<rect class="hit" x="50" y="20" width="440" height="228" data-l="50" data-xw="6.8750" data-n="65"/>
+</svg>
+</section>
+</div>
+<p class='foot'>이 화면은 “한국거래소 통계정보”(KRX Open API)를 사용한 결과입니다. 기술적 조건으로 걸러낸 결과이며 투자 권유가 아닙니다.</p>
+</main><div id='tip'></div><script id='chart-data' type='application/json'>{"0": {"dates": ["2026-09-28", "2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-06", "2026-10-07", "2026-10-08", "2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30"], "close": [6885, 6880, 6785, 6625, 6620, 6630, 6810, 6790, 6480, 6600, 6700, 6670, 7110, 7345, 7255, 7200, 7050, 6905, 6720, 6770, 6875, 6680, 6580, 6525, 6540, 6255, 6660, 6730, 6545, 6425, 6480, 7050, 6965, 6940, 6950, 7550, 8010, 7935, 7655, 7820, 7870, 8195, 8375, 8595, 8060, 8285, 8175, 7850, 7800, 7645, 7685, 7735, 7700, 8180, 8070, 7675, 7535, 7460, 7525, 7720, 7705, 7700, 7805, 7900, 8500], "ma": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 6841.5, 6841.0, 6831.0, 6820.75, 6815.75, 6811.75, 6793.0, 6785.5, 6782.5, 6785.75, 6777.0, 6766.0, 6785.0, 6777.75, 6757.5, 6742.25, 6759.75, 6807.75, 6859.25, 6906.0, 6958.5, 7008.25, 7084.0, 7173.75, 7277.25, 7353.25, 7454.75, 7530.5, 7586.5, 7649.25, 7710.25, 7770.5, 7804.75, 7841.5, 7903.5, 7959.5, 7965.75, 7942.0, 7918.25, 7911.75, 7906.75, 7898.5, 7873.75, 7845.25, 7810.5, 7832.5], "vol": [647213.0, 278027.0, 193346.0, 766993.0, 603933.0, 439156.0, 1584502.0, 703508.0, 628653.0, 846407.0, 539042.0, 817359.0, 1657678.0, 1514701.0, 913933.0, 963020.0, 1063647.0, 1316371.0, 575063.0, 2063434.0, 691994.0, 1604551.0, 1064627.0, 884280.0, 444397.0, 1866461.0, 1468918.0, 1418598.0, 2170026.0, 1031848.0, 1634120.0, 2958945.0, 2307781.0, 1462508.0, 1308392.0, 2205044.0, 3945480.0, 2431209.0, 1842362.0, 1519100.0, 1664403.0, 2226874.0, 1601563.0, 1135404.0, 1710298.0, 1131167.0, 1097201.0, 775799.0, 505212.0, 731895.0, 703030.0, 732517.0, 512502.0, 1237335.0, 628476.0, 621256.0, 535081.0, 483631.0, 296870.0, 832398.0, 414081.0, 317802.0, 591771.0, 377654.0, 2732117.0], "vma": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 905799.3, 908038.3, 974364.6, 1017928.6, 1023792.9, 1015816.2, 1087181.4, 1081402.2, 1117156.7, 1194225.4, 1203497.4, 1258251.3, 1365330.6, 1397835.8, 1395226.1, 1414949.1, 1477050.2, 1621141.9, 1676883.8, 1740248.8, 1713032.1, 1761652.5, 1792768.6, 1819615.4, 1832171.6, 1895466.7, 1858702.0, 1840116.1, 1807976.2, 1724735.5, 1709737.9, 1663183.4, 1551861.9, 1462098.0, 1450839.4, 1416843.6, 1337654.1, 1167134.2, 1069755.3, 992480.7, 958145.6, 895629.5, 800175.9, 749686.3, 711798.8, 762889.8], "peak": "2026-12-16", "trough": "2026-12-29", "turn": "2026-12-30", "vturn": "2026-12-30", "name": "ACE KPOP포커스"}, "1": {"dates": ["2026-09-28", "2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-06", "2026-10-07", "2026-10-08", "2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30"], "close": [14665, 14480, 14425, 14320, 14330, 14240, 14230, 14105, 14270, 14515, 14425, 14690, 14635, 14755, 14715, 14785, 14800, 15035, 15040, 15045, 15105, 15195, 15450, 15485, 15460, 15320, 15695, 15510, 15415, 15375, 15370, 15420, 15455, 15520, 15385, 15110, 14890, 14730, 14770, 14870, 15050, 15240, 15235, 15220, 15100, 15085, 15085, 15100, 15095, 15035, 15025, 15020, 14780, 14560, 14615, 14400, 14430, 14600, 14675, 14840, 14845, 14925, 15040, 15030, 15140], "ma": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 14575.25, 14597.25, 14633.0, 14684.25, 14742.5, 14799.0, 14853.0, 14926.25, 14996.5, 15053.75, 15096.75, 15144.0, 15180.5, 15221.5, 15259.75, 15293.25, 15309.5, 15314.0, 15298.75, 15285.25, 15276.5, 15273.75, 15276.0, 15265.25, 15252.0, 15234.0, 15222.25, 15191.75, 15171.25, 15155.25, 15138.25, 15121.0, 15101.0, 15067.25, 15019.25, 14980.75, 14945.25, 14922.25, 14915.75, 14911.0, 14909.5, 14899.25, 14883.5, 14873.75, 14864.25, 14866.25], "vol": [512253.0, 262966.0, 134143.0, 257788.0, 178964.0, 276014.0, 202322.0, 222363.0, 281594.0, 298438.0, 242395.0, 425185.0, 376781.0, 279471.0, 281640.0, 262752.0, 241750.0, 261553.0, 248091.0, 237789.0, 217715.0, 431501.0, 385412.0, 293914.0, 356010.0, 414564.0, 303078.0, 418894.0, 343589.0, 292462.0, 262202.0, 239741.0, 167008.0, 287375.0, 192580.0, 523783.0, 117968.0, 323369.0, 483001.0, 226033.0, 323131.0, 138083.0, 150255.0, 182958.0, 172533.0, 269410.0, 202976.0, 178791.0, 180880.0, 136789.0, 161695.0, 99766.0, 153291.0, 152252.0, 142904.0, 145219.0, 144175.0, 131411.0, 175131.0, 102054.0, 135897.0, 124338.0, 267832.0, 169399.0, 1598870.0], "vma": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 274212.6, 259485.7, 267912.5, 280475.9, 282282.2, 291134.5, 298062.0, 303099.8, 312926.3, 316026.1, 315727.3, 316717.7, 307445.5, 296956.8, 297352.0, 292899.0, 305950.5, 299761.5, 302852.2, 314597.8, 314010.0, 319280.8, 304609.8, 292852.0, 287304.2, 278130.3, 270872.7, 265867.5, 253862.4, 245727.0, 237943.3, 232918.0, 225919.2, 225233.4, 218477.2, 215993.4, 197065.2, 198375.5, 188777.6, 173384.1, 167185.2, 157823.5, 157136.2, 163015.1, 162337.1, 233654.0], "peak": "2026-11-26", "trough": "2026-12-29", "turn": "2026-12-30", "vturn": "2026-12-30", "name": "ACE 미국배당다우존스"}, "2": {"dates": ["2026-09-28", "2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-06", "2026-10-07", "2026-10-08", "2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30"], "close": [12225, 12070, 12010, 11945, 11955, 11870, 11855, 11750, 11890, 12090, 12020, 12250, 12200, 12300, 12230, 12340, 12310, 12555, 12520, 12565, 12570, 12690, 12885, 12920, 12925, 12780, 13040, 12865, 12830, 12820, 12815, 12880, 12895, 12920, 12830, 12605, 12375, 12265, 12315, 12420, 12510, 12680, 12730, 12695, 12540, 12595, 12575, 12580, 12570, 12525, 12550, 12515, 12320, 12165, 12190, 12040, 12030, 12185, 12210, 12345, 12380, 12415, 12500, 12530, 12580], "ma": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 12147.5, 12164.75, 12195.75, 12239.5, 12288.25, 12336.75, 12382.25, 12441.5, 12497.25, 12544.25, 12580.75, 12620.5, 12652.0, 12686.75, 12717.75, 12747.75, 12761.0, 12764.25, 12749.75, 12739.5, 12732.25, 12729.25, 12728.75, 12721.0, 12709.75, 12690.5, 12681.25, 12658.0, 12643.75, 12630.75, 12616.0, 12602.75, 12584.5, 12555.75, 12518.0, 12486.0, 12457.75, 12440.5, 12436.5, 12431.25, 12427.5, 12421.0, 12407.75, 12396.25, 12388.0, 12390.0], "vol": [6925.0, 4256.0, 3284.0, 17136.0, 8648.0, 12735.0, 15827.0, 3523.0, 17422.0, 6220.0, 1589.0, 5944.0, 7272.0, 19186.0, 2661.0, 5376.0, 2979.0, 5293.0, 12050.0, 2387.0, 23560.0, 40076.0, 23873.0, 7884.0, 27549.0, 19203.0, 8077.0, 89908.0, 38546.0, 7262.0, 9987.0, 36463.0, 1653.0, 29215.0, 2934.0, 8332.0, 2907.0, 24493.0, 16499.0, 15081.0, 40061.0, 8486.0, 2608.0, 8990.0, 3184.0, 19685.0, 11918.0, 8352.0, 2586.0, 1260.0, 12175.0, 1370.0, 5760.0, 3888.0, 22050.0, 2436.0, 4282.0, 1447.0, 14083.0, 1726.0, 3495.0, 9275.0, 6099.0, 3361.0, 78099.0], "vma": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 8035.6, 8867.4, 10658.4, 11687.9, 11225.2, 12170.3, 12493.7, 12106.2, 16425.5, 17481.7, 17533.8, 17953.7, 19479.6, 19198.7, 19700.1, 19713.8, 19861.5, 19858.0, 20818.0, 21040.4, 21675.1, 22500.2, 20920.7, 19857.4, 19912.7, 18694.5, 18718.5, 18910.6, 14832.8, 13034.8, 12734.7, 12844.1, 11089.5, 11294.8, 10028.5, 10984.2, 10689.5, 10758.2, 9605.9, 9485.1, 8817.4, 6989.1, 7028.5, 7203.1, 6921.6, 10667.4], "peak": "2026-11-19", "trough": "2026-12-29", "turn": "2026-12-30", "vturn": "2026-12-30", "name": "SOL 미국배당다우존스2호"}}</script>
+<script>
+const tip=document.getElementById('tip');
+const DATA=JSON.parse(document.getElementById('chart-data').textContent);
+function show(e,h){tip.innerHTML=h;tip.style.display='block';
+ const w=tip.offsetWidth,hh=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;
+ if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+hh>innerHeight-8)y=e.clientY-hh-14;
+ tip.style.left=x+'px';tip.style.top=y+'px';}
+function hide(){tip.style.display='none';}
+const f=(v,d)=>v==null?'-':Number(v).toLocaleString('ko-KR',{maximumFractionDigits:d});
+document.querySelectorAll('svg[data-uid]').forEach(svg=>{
+ const c=DATA[svg.dataset.uid],hit=svg.querySelector('.hit'),cr=svg.querySelector('.cross');
+ const L=+hit.dataset.l,xw=+hit.dataset.xw,n=+hit.dataset.n,dec=c.close[0]<1000?2:0;
+ hit.addEventListener('mousemove',e=>{
+  const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());
+  const k=Math.max(0,Math.min(n-1,Math.round((q.x-L)/xw)));const x=L+k*xw;
+  cr.setAttribute('x1',x);cr.setAttribute('x2',x);cr.setAttribute('visibility','visible');
+  show(e,`<b>${c.dates[k]}</b><div class="r"><span>종가</span><span>${f(c.close[k],dec)}</span></div>`+
+   `<div class="r"><span>MA20</span><span>${f(c.ma[k],2)}</span></div>`+
+   `<div class="r"><span>거래량</span><span>${f(c.vol[k],0)}</span></div>`+
+   `<div class="r"><span>VMA20</span><span>${f(c.vma[k],0)}</span></div>`);});
+ hit.addEventListener('mouseleave',()=>{cr.setAttribute('visibility','hidden');hide();});
+});
+document.querySelectorAll('circle[data-tip]').forEach(d=>{
+ d.addEventListener('mousemove',e=>show(e,d.dataset.tip));d.addEventListener('mouseleave',hide);});
+document.querySelectorAll('table.sortable').forEach(t=>{
+ t.querySelectorAll('th').forEach((th,i)=>th.addEventListener('click',()=>{
+  const asc=th.getAttribute('aria-sort')==='descending';
+  t.querySelectorAll('th').forEach(h=>h.removeAttribute('aria-sort'));
+  th.setAttribute('aria-sort',asc?'ascending':'descending');
+  const rows=[...t.tBodies[0].rows];
+  rows.sort((a,b)=>{const x=a.cells[i].dataset.v,y=b.cells[i].dataset.v;
+   const nx=parseFloat(x),ny=parseFloat(y);
+   const r=(isNaN(nx)||isNaN(ny))?String(x).localeCompare(String(y),'ko'):nx-ny;return asc?r:-r;});
+  rows.forEach(r=>t.tBodies[0].appendChild(r));
+  PAGERS.tbl&&PAGERS.tbl.go(1);}));});
+
+/* ---- 페이지 넘김 ---- */
+const PER=8, BLOCK=10, PAGERS={};
+function makePager(nav, getItems){
+ let cur=1;
+ const pages=()=>Math.max(1,Math.ceil(getItems().length/PER));
+ function btn(label,page,opts={}){const b=document.createElement('button');b.type='button';b.textContent=label;
+  if(opts.title)b.title=opts.title;if(opts.current)b.setAttribute('aria-current','page');
+  if(opts.disabled)b.disabled=true;else b.addEventListener('click',()=>go(page,true));return b;}
+ function render(){
+  const n=pages(),items=getItems();nav.innerHTML='';
+  const start=Math.floor((cur-1)/BLOCK)*BLOCK+1,end=Math.min(n,start+BLOCK-1);
+  nav.append(btn('‹',cur-1,{disabled:cur===1,title:'이전 페이지'}));
+  if(start>1)nav.append(btn('…',start-1,{title:`${start-1}페이지`}));
+  for(let p=start;p<=end;p++)nav.append(btn(String(p),p,{current:p===cur}));
+  if(end<n)nav.append(btn('…',end+1,{title:`${end+1}페이지`}));
+  nav.append(btn('›',cur+1,{disabled:cur===n,title:'다음 페이지'}));
+  const a=(cur-1)*PER+1,b=Math.min(cur*PER,items.length);
+  const info=document.createElement('span');info.className='info';
+  info.textContent=`${items.length}개 중 ${a}–${b}`;nav.append(info);
+  if(n<=1)nav.style.display='none';}
+ function go(p,scroll){cur=Math.min(Math.max(1,p),pages());
+  getItems().forEach((el,i)=>{el.hidden=!(i>=(cur-1)*PER&&i<cur*PER);});render();
+  if(scroll)nav.scrollIntoView({block:'start',behavior:'smooth'});}
+ go(1);return {go,pageOf:i=>Math.floor(i/PER)+1};}
+const tbody=document.querySelector('table.sortable tbody');
+if(tbody)PAGERS.tbl=makePager(document.getElementById('pager-tbl'),()=>[...tbody.rows]);
+const cardEls=[...document.querySelectorAll('.cards > .card')];
+if(cardEls.length)PAGERS.cards=makePager(document.getElementById('pager-cards'),()=>cardEls);
+/* 표 이름·산점도 점 → 해당 차트 페이지로 이동 */
+document.querySelectorAll('a[href^="#card-"]').forEach(a=>a.addEventListener('click',e=>{
+ const el=document.getElementById(a.getAttribute('href').slice(1));if(!el||!PAGERS.cards)return;
+ e.preventDefault();PAGERS.cards.go(PAGERS.cards.pageOf(cardEls.indexOf(el)));
+ el.scrollIntoView({block:'start',behavior:'smooth'});}));
+</script></body></html>
